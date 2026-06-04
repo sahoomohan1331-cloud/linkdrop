@@ -1,0 +1,61 @@
+/* SubscribersPanel.css */
+
+.subscribers-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.subscribers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.subscribers-table-wrapper {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+}
+
+.subscribers-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.subscribers-table th {
+  padding: 1rem 1.25rem;
+  background: rgba(255, 255, 255, 0.02);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.subscribers-table td {
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.875rem;
+}
+
+.subscribers-table tr:last-child td {
+  border-bottom: none;
+}
+
+.subscribers-table tr:hover td {
+  background: rgba(255, 255, 255, 0.01);
+}
+
+.sub-email {
+  font-weight: 600;
+  color: white;
+}
+
+.sub-date {
+  color: var(--text-secondary);
+}
