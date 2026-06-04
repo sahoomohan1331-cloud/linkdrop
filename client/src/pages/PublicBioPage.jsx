@@ -3,6 +3,8 @@ import { useParams } from 'react-router-dom'
 import axios from 'axios'
 import './PublicBioPage.css'
 
+const BACKEND_URL = import.meta.env.DEV ? '' : 'https://linkdrop-1owu.onrender.com'
+
 const THEME_CONFIG = {
   purple: { primary: '#a78bfa', glow: 'rgba(167,139,250,0.25)', bg: '#060608' },
   cyan:   { primary: '#00f0ff', glow: 'rgba(0,240,255,0.25)',   bg: '#060608' },
@@ -26,7 +28,7 @@ export default function PublicBioPage() {
   useEffect(() => {
     const fetchPage = async () => {
       try {
-        const { data } = await axios.get(`/p/${username}`)
+        const { data } = await axios.get(`${BACKEND_URL}/p/${username}`)
         setPage(data)
       } catch {
         setNotFound(true)
@@ -39,7 +41,7 @@ export default function PublicBioPage() {
 
   const handleLinkClick = async (link) => {
     try {
-      const { data } = await axios.post(`/api/track/${link.id}`)
+      const { data } = await axios.post(`${BACKEND_URL}/api/track/${link.id}`)
       window.open(data.redirectUrl, '_blank', 'noopener,noreferrer')
     } catch {
       window.open(link.url, '_blank', 'noopener,noreferrer')
@@ -56,7 +58,7 @@ export default function PublicBioPage() {
     setSubError('')
     setSubMsg('')
     try {
-      const { data } = await axios.post(`/p/${username}/subscribe`, { email })
+      const { data } = await axios.post(`${BACKEND_URL}/p/${username}/subscribe`, { email })
       setSubMsg(data.message || 'Thanks for subscribing!')
       setEmail('')
     } catch (err) {

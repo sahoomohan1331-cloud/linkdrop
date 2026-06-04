@@ -1,6 +1,7 @@
 import axios from 'axios'
 
-const api = axios.create({ baseURL: '/api' })
+const BACKEND_URL = import.meta.env.DEV ? '' : 'https://linkdrop-1owu.onrender.com'
+const api = axios.create({ baseURL: `${BACKEND_URL}/api` })
 
 // Attach JWT to every request automatically
 api.interceptors.request.use((config) => {
