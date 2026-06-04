@@ -46,7 +46,7 @@ def wrap_text(text, font, max_width):
             lines.append(" ".join(current_line))
     return lines
 
-def draw_page(page_num, title, subtitle, content_text, show_screenshot=False, caption=""):
+def draw_page(page_num, title, subtitle, content_text, show_screenshot=False, screenshot_file="website_screenshot.png", caption=""):
     # Create white canvas
     img = Image.new("RGB", (WIDTH, HEIGHT), "white")
     draw = ImageDraw.Draw(img)
@@ -72,7 +72,7 @@ def draw_page(page_num, title, subtitle, content_text, show_screenshot=False, ca
     ss_w = 0
     ss_top = 0
     if show_screenshot:
-        screenshot_path = "website_screenshot.png"
+        screenshot_path = screenshot_file
         if os.path.exists(screenshot_path):
             try:
                 ss_img = Image.open(screenshot_path)
@@ -105,7 +105,7 @@ def draw_page(page_num, title, subtitle, content_text, show_screenshot=False, ca
 
     # Draw screenshot if requested
     if show_screenshot and ss_top > 0:
-        screenshot_path = "website_screenshot.png"
+        screenshot_path = screenshot_file
         if os.path.exists(screenshot_path):
             try:
                 ss_img = Image.open(screenshot_path)
@@ -162,6 +162,7 @@ pages_data = {
         "subtitle": "1.1 Project Overview & Digital Marketing Purpose",
         "text": "LinkDrop is a modern full-stack web application designed as a bio-link page builder. It addresses a core need in the creator economy: consolidating multiple external URLs, social media profiles, and email subscription forms into a single, cohesive, high-performance landing page.\n\nIn the era of modern digital media, platforms like Instagram, TikTok, and Twitter restrict users to a single link in their profiles. LinkDrop acts as a lead generation aggregator, allowing creators to build custom bio-link websites where their followers can navigate to all their latest content, store locations, newsletters, and products easily.\n\nUnlike traditional bio-link builders, LinkDrop focuses on advanced premium features including custom design themes, time-based link scheduling, dynamic QR code generation, subscriber management, and localized audience tracking, delivering a comprehensive toolset for digital marketing.",
         "show_screenshot": True,
+        "screenshot_file": "website_screenshot.png",
         "caption": "Figure 1.1: LinkDrop Live Landing Page Layout and CTA Modules"
     },
     8: {
@@ -204,21 +205,23 @@ pages_data = {
         "subtitle": "3.1 Link Customizer & Split-Pane Layout",
         "text": "The Link Customizer is the focal point of the LinkDrop editor. It implements a modern split-pane design to elevate developer and user aesthetics:\n\n* The Left Panel: Houses controls to configure the creator's page. It contains input fields for custom titles, bio text, avatar image uploads, and active theme pickers. It also features a draggable link manager to add, toggle, or delete individual link buttons.\n\n* The Right Panel: Contains a persistent, live-updating mobile mockup preview. As the user alters colors, toggles links, or edits bios, the changes immediately re-render inside the simulated phone screen.\n\nThis responsive mockup replicates the public bio page behavior exactly, preventing users from needing to publish and refresh to inspect their designs.",
         "show_screenshot": True,
+        "screenshot_file": "dashboard_screenshot.png",
         "caption": "Figure 3.1: Live Link Editor UI Mockup and Interactive Mobile Preview"
     },
     14: {
         "title": "Chapter 3: Core Modules & Implementation",
-        "subtitle": "3.2 Link Scheduling Engine",
+        "subtitle": "3.2 Link Scheduling Engine & Campaign Control",
         "text": "Social media marketing campaigns frequently require links to be active only during specific time windows (e.g. flash sales, event ticket releases, live streams).\n\nTo automate this process, LinkDrop includes a time-based scheduling engine:\n\n* UI Controls: In the link editor modal, users can enable scheduling and choose optional Start and End dates using visual date-time inputs.\n\n* Database Integration: The database schema stores these settings as nullable DateTime fields (`scheduledStart` and `scheduledEnd`).\n\n* Backend Logic: When fetching public bio pages, the backend runs queries comparing the current server timestamp against these fields. Expired links or links scheduled for the future are automatically omitted from the payload.",
         "show_screenshot": False,
         "caption": ""
     },
     15: {
         "title": "Chapter 3: Core Modules & Implementation",
-        "subtitle": "3.3 Email Subscriber Capture System",
+        "subtitle": "3.3 Email Subscriber Capture System & Lead Gen",
         "text": "LinkDrop shifts the bio-link page from a simple list of buttons to an active marketing machine by including a newsletter subscriber capture module:\n\n* Interactive Widget: Creators can toggle a newsletter signup form on their profile page. This adds an elegant card with email input fields.\n\n* Secure Submission: Visitors type their email, which is sent via a POST request to `/p/:username/subscribe`. The server sanitizes the input and writes the email record into the database, linked to the creator's page.\n\n* CSV Export Utility: Within the creator dashboard, the 'Subscribers' tab lists all emails collected. A built-in JavaScript utility allows the creator to export their email list directly into a CSV spreadsheet file for email client import.",
-        "show_screenshot": False,
-        "caption": ""
+        "show_screenshot": True,
+        "screenshot_file": "subscribers_screenshot.png",
+        "caption": "Figure 3.2: Subscribers Panel showing Captured Lead Emails and CSV Export"
     },
     16: {
         "title": "Chapter 3: Core Modules & Implementation",
@@ -231,8 +234,9 @@ pages_data = {
         "title": "Chapter 3: Core Modules & Implementation",
         "subtitle": "3.5 Device & Country Analytics Engine",
         "text": "LinkDrop provides creators with a detailed, insights-driven analytics dashboard:\n\n* Clicks and Page Views: Clicks are logged using a redirection route `/api/track/:linkId`. The server extracts metadata from the HTTP request headers.\n\n* Metadata Extraction:\n  - User-Agent: Parsed to group visitor platforms into Mobile, Desktop, and Tablet.\n  - Referrer: Evaluated to tag the traffic origin (e.g. YouTube, Instagram, Direct).\n  - Location: Analyzed via GeoIP headers or location tags to identify visitor countries.\n\n* Aggregation: The analytics dashboard processes these records into visual progress indicators, charts, and breakdowns, highlighting the performance of each link.",
-        "show_screenshot": False,
-        "caption": ""
+        "show_screenshot": True,
+        "screenshot_file": "analytics_screenshot.png",
+        "caption": "Figure 3.3: Analytics Panel showing Device Breakdowns and Referral Channels"
     },
     18: {
         "title": "Chapter 4: Database Design & API Endpoints",
@@ -365,7 +369,8 @@ pages_data = {
         "subtitle": "8.1 Project Evaluation & Summary",
         "text": "LinkDrop has successfully achieved its development goals, producing a premium, fully-functional, cloud-hosted bio-link builder website. \n\nThe project demonstrates:\n* Modern full-stack development using React, Express, Prisma, and PostgreSQL.\n* Advanced UI elements, featuring a live mobile mockup preview, dark-mode aesthetics, and clean layouts.\n* Essential SaaS features like link scheduling, newsletter capture, dynamic QR code creation, and user telemetry analytics.\n* Cost-free cloud infrastructure setups using Neon, Render, and Netlify.",
         "show_screenshot": True,
-        "caption": "Figure 8.1: Complete LinkDrop Dynamic Responsive Home Page Interface"
+        "screenshot_file": "public_bio_screenshot.png",
+        "caption": "Figure 8.1: Live Public Bio landing page for Madhusmita Panda"
     },
     37: {
         "title": "Chapter 8: Conclusion",
@@ -391,6 +396,7 @@ for page_num, data in pages_data.items():
         data["subtitle"], 
         data["text"], 
         show_screenshot=data["show_screenshot"], 
+        screenshot_file=data.get("screenshot_file", "website_screenshot.png"),
         caption=data["caption"]
     )
 
