@@ -95,8 +95,13 @@ def draw_page(page_num, title, subtitle, content_text):
     img.save(filepath, "JPEG", quality=95)
     print(f"Saved {filepath}")
 
-# Define content for all pages (7 to 38)
+# Define content for all pages (6 to 38)
 pages_data = {
+    6: {
+        "title": "Table of Contents",
+        "subtitle": "",
+        "text": "1. Introduction to LinkDrop\n   - 1.1 Project Overview & Purpose\n   - 1.2 Objectives of the Project\n   - 1.3 Scope of the Application\n   - 1.4 Technology Stack\n\n2. System Architecture\n   - 2.1 Three-Tier Architecture Design\n   - 2.2 System Workflow & Data Flow\n\n3. Core Modules & Implementation\n   - 3.1 Link Customizer & Split-Pane Layout\n   - 3.2 Link Scheduling Engine\n   - 3.3 Email Subscriber Capture System\n   - 3.4 Dynamic QR Code Generator\n   - 3.5 Device & Country Analytics Engine\n\n4. Database Design & API Endpoints\n   - 4.1 Relational Database Design Overview\n   - 4.2 API Endpoint Architecture\n\n5. Development Steps & Deployments\n   - 5.1 Database Integration & Migrations\n   - 5.2 Backend API Deployment on Render\n   - 5.3 Frontend Static App Deployment on Netlify\n\n6. Work History & Tasks\n   - 6.1 Weekly Development Task Timelines\n   - 6.5 Testing & Verification\n\n7. Major Findings & Discoveries\n   - 7.1 Database Persistence & CORS Policies\n\n8. Conclusion & Future Scope\n   - 8.1 Project Evaluation & Summary"
+    },
     7: {
         "title": "Chapter 1: Introduction to LinkDrop",
         "subtitle": "1.1 Project Overview & Purpose",
