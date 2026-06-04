@@ -17,6 +17,7 @@ app.use(cors({
     if (
       origin.startsWith('http://localhost:') ||
       origin.endsWith('.vercel.app') ||
+      origin.endsWith('.netlify.app') ||
       (process.env.FRONTEND_URL && origin === process.env.FRONTEND_URL)
     ) {
       return callback(null, true);
