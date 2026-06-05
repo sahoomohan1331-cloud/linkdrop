@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useAuth } from '../context/AuthContext'
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core'
+import { arrayMove, SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import api from '../api'
 import LinkCard from '../components/dashboard/LinkCard'
 import AddLinkModal from '../components/dashboard/AddLinkModal'
@@ -9,11 +11,18 @@ import SubscribersPanel from '../components/dashboard/SubscribersPanel'
 import './DashboardPage.css'
 
 const THEMES = [
-  { id: 'purple', label: 'Purple', color: '#8b5cf6' },
-  { id: 'cyan',   label: 'Ocean',  color: '#06b6d4' },
-  { id: 'pink',   label: 'Rose',   color: '#ec4899' },
-  { id: 'green',  label: 'Forest', color: '#22c55e' },
-  { id: 'orange', label: 'Sunset', color: '#f97316' },
+  { id: 'purple',    label: 'Purple Glow',   color: '#8b5cf6' },
+  { id: 'cyan',      label: 'Ocean',         color: '#06b6d4' },
+  { id: 'pink',      label: 'Rose',          color: '#ec4899' },
+  { id: 'green',     label: 'Forest',        color: '#22c55e' },
+  { id: 'orange',    label: 'Sunset',        color: '#f97316' },
+  { id: 'midnight',  label: 'Midnight',      color: '#3b82f6' },
+  { id: 'magenta',   label: 'Neon Magenta',  color: '#e11d9f' },
+  { id: 'gold',      label: 'Gold Luxe',     color: '#eab308' },
+  { id: 'arctic',    label: 'Arctic Ice',    color: '#67e8f9' },
+  { id: 'lavender',  label: 'Lavender',      color: '#a78bfa' },
+  { id: 'cherry',    label: 'Cherry Red',    color: '#ef4444' },
+  { id: 'mono',      label: 'Monochrome',    color: '#9ca3af' },
 ]
 
 export default function DashboardPage() {
@@ -23,11 +32,19 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving]   = useState(false)
   const [showAdd, setShowAdd] = useState(false)
-  const [activeTab, setActiveTab] = useState('links') // 'links' | 'subscribers' | 'analytics'
+  const [activeTab, setActiveTab] = useState('links')
   const [saveMsg, setSaveMsg] = useState('')
+  const [clickCounts, setClickCounts] = useState({})
 
   // Profile edit state
   const [profile, setProfile] = useState({ displayName: '', bio: '', username: '', theme: 'purple' })
+
+  // DnD sensors
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: { distance: 5 },
+    })
+  )
 
   const fetchPage = useCallback(async () => {
     try {
@@ -47,7 +64,24 @@ export default function DashboardPage() {
     }
   }, [])
 
+  // Fetch click counts for links
+  const fetchClickCounts = useCallback(async () => {
+    try {
+      const { data } = await api.get('/analytics/summary')
+      if (data.linkBreakdown) {
+        const counts = {}
+        data.linkBreakdown.forEach(lb => {
+          counts[lb.linkId] = lb._count?.id || lb.clicks || 0
+        })
+        setClickCounts(counts)
+      }
+    } catch (err) {
+      // Analytics may not be available
+    }
+  }, [])
+
   useEffect(() => { fetchPage() }, [fetchPage])
+  useEffect(() => { fetchClickCounts() }, [fetchClickCounts])
 
   const handleSaveProfile = async () => {
     setSaving(true)
@@ -104,20 +138,17 @@ export default function DashboardPage() {
     } catch (err) { console.error(err) }
   }
 
-  const handleMoveLink = async (index, direction) => {
-    const newLinks = [...links]
-    const targetIndex = direction === 'up' ? index - 1 : index + 1
-    
-    if (targetIndex < 0 || targetIndex >= newLinks.length) return
-    
-    // Swap items locally
-    const temp = newLinks[index]
-    newLinks[index] = newLinks[targetIndex]
-    newLinks[targetIndex] = temp
-    
-    // Update local state instantly for UI responsiveness
+  // Drag and drop handler
+  const handleDragEnd = async (event) => {
+    const { active, over } = event
+    if (!over || active.id === over.id) return
+
+    const oldIndex = links.findIndex(l => l.id === active.id)
+    const newIndex = links.findIndex(l => l.id === over.id)
+
+    const newLinks = arrayMove(links, oldIndex, newIndex)
     setLinks(newLinks)
-    
+
     try {
       const payload = newLinks.map((link, idx) => ({
         id: link.id,
@@ -126,7 +157,6 @@ export default function DashboardPage() {
       await api.patch('/links/reorder', { links: payload })
     } catch (err) {
       console.error('Failed to reorder links:', err)
-      // Rollback on failure
       fetchPage()
     }
   }
@@ -228,7 +258,7 @@ export default function DashboardPage() {
               />
             </div>
 
-            {/* Theme Picker */}
+            {/* Theme Picker — expanded */}
             <div className="form-group">
               <label className="form-label">Theme</label>
               <div className="theme-picker">
@@ -345,19 +375,25 @@ export default function DashboardPage() {
                   </button>
                 </div>
               ) : (
-                <div className="links-list">
-                  {links.map((link, index) => (
-                    <LinkCard
-                      key={link.id}
-                      link={link}
-                      onUpdate={handleUpdateLink}
-                      onDelete={handleDeleteLink}
-                      index={index}
-                      totalLinks={links.length}
-                      onMove={handleMoveLink}
-                    />
-                  ))}
-                </div>
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragEnd={handleDragEnd}
+                >
+                  <SortableContext items={links.map(l => l.id)} strategy={verticalListSortingStrategy}>
+                    <div className="links-list">
+                      {links.map((link) => (
+                        <LinkCard
+                          key={link.id}
+                          link={link}
+                          onUpdate={handleUpdateLink}
+                          onDelete={handleDeleteLink}
+                          clickCount={clickCounts[link.id] || 0}
+                        />
+                      ))}
+                    </div>
+                  </SortableContext>
+                </DndContext>
               )}
             </div>
           )}

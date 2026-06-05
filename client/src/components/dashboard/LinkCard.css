@@ -1,35 +1,78 @@
-.link-card {
-  padding: 1rem 1.25rem;
-  transition: var(--transition-normal);
-}
-.link-card.inactive { opacity: 0.5; }
-.link-card.inactive:hover { opacity: 0.7; }
+/* ============================================================
+   LinkCard Component Styles (with Drag & Drop)
+   ============================================================ */
 
+.link-card {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  touch-action: none;
+}
+.link-card.inactive {
+  opacity: 0.5;
+}
+.link-card.dragging {
+  box-shadow: 0 8px 32px rgba(212, 249, 62, 0.2);
+  border-color: var(--color-primary) !important;
+}
+
+/* ---- View Mode ---- */
 .link-card-view {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.75rem;
 }
-.link-card-icon {
-  font-size: 1.375rem;
+
+/* Drag Handle */
+.drag-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  color: var(--text-muted);
+  padding: 0.25rem;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
   flex-shrink: 0;
-  width: 36px;
-  text-align: center;
 }
+.drag-handle:hover {
+  color: var(--color-primary);
+  background: rgba(212, 249, 62, 0.08);
+}
+.drag-handle:active {
+  cursor: grabbing;
+}
+
+.link-card-icon {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+  font-size: 1.1rem;
+}
+.link-card-icon .social-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
 .link-card-info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.15rem;
 }
+
 .link-card-title {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-weight: 700;
+  font-size: 0.9rem;
 }
+
 .link-card-url {
   font-size: 0.75rem;
   color: var(--text-muted);
@@ -37,6 +80,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
 .link-card-actions {
   display: flex;
   align-items: center;
@@ -44,68 +88,47 @@
   flex-shrink: 0;
 }
 
-/* Edit mode */
+/* Click Counter */
+.click-counter {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  background: rgba(212, 249, 62, 0.08);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(212, 249, 62, 0.2);
+  white-space: nowrap;
+}
+
+/* ---- Edit Mode ---- */
 .link-card-edit {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
+
 .edit-row {
   display: flex;
   gap: 0.5rem;
 }
 .icon-input {
-  width: 52px;
+  width: 48px !important;
   text-align: center;
   flex-shrink: 0;
-  font-size: 1.25rem;
-  padding: 0.5rem;
-}
-.edit-actions {
-  display: flex;
-  gap: 0.5rem;
-  justify-content: flex-end;
-}
-
-/* Reorder Arrows */
-.link-card-reorder {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-right: 0.25rem;
-}
-
-.reorder-btn {
-  background: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--text-secondary);
-  font-size: 0.6rem;
-  width: 22px;
-  height: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.15s;
-  padding: 0;
-}
-
-.reorder-btn:hover:not(:disabled) {
-  background: var(--color-primary);
-  color: #000000;
-  border-color: #000000;
-}
-
-.reorder-btn:disabled {
-  opacity: 0.25;
-  cursor: not-allowed;
 }
 
 .scheduling-row {
   display: flex;
   gap: 0.75rem;
 }
+.flex-1 { flex: 1; }
 
-.flex-1 {
-  flex: 1;
+.date-input {
+  font-size: 0.75rem !important;
+  padding: 0.5rem !important;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 0.5rem;
 }

@@ -1,13 +1,32 @@
 import { useState } from 'react'
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
+import { SocialIcon, getPlatformName } from '../../utils/socialIcons'
 import './LinkCard.css'
 
-export default function LinkCard({ link, onUpdate, onDelete, index, totalLinks, onMove }) {
+export default function LinkCard({ link, onUpdate, onDelete, clickCount = 0 }) {
   const [editing, setEditing] = useState(false)
   const [title, setTitle]     = useState(link.title)
   const [url, setUrl]         = useState(link.url)
   const [icon, setIcon]       = useState(link.icon)
   const [start, setStart]     = useState(link.scheduledStart ? link.scheduledStart.substring(0, 16) : '')
   const [end, setEnd]         = useState(link.scheduledEnd ? link.scheduledEnd.substring(0, 16) : '')
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: link.id })
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 10 : undefined,
+  }
 
   const handleSave = () => {
     if (!title.trim() || !url.trim()) return
@@ -24,6 +43,8 @@ export default function LinkCard({ link, onUpdate, onDelete, index, totalLinks, 
   const handleToggle = () => {
     onUpdate(link.id, { isActive: !link.isActive })
   }
+
+  const platformName = getPlatformName(link.url)
 
   // Determine current scheduling status
   const getSchedulingStatus = () => {
@@ -49,7 +70,11 @@ export default function LinkCard({ link, onUpdate, onDelete, index, totalLinks, 
   const status = getSchedulingStatus();
 
   return (
-    <div className={`link-card glass-card ${!link.isActive ? 'inactive' : ''}`}>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className={`link-card glass-card ${!link.isActive ? 'inactive' : ''} ${isDragging ? 'dragging' : ''}`}
+    >
       {editing ? (
         <div className="link-card-edit">
           <div className="edit-row">
@@ -104,30 +129,29 @@ export default function LinkCard({ link, onUpdate, onDelete, index, totalLinks, 
         </div>
       ) : (
         <div className="link-card-view">
-          {/* Reorder Arrows */}
-          <div className="link-card-reorder">
-            <button 
-              className="reorder-btn" 
-              onClick={() => onMove(index, 'up')} 
-              disabled={index === 0}
-              title="Move link up"
-            >
-              ▲
-            </button>
-            <button 
-              className="reorder-btn" 
-              onClick={() => onMove(index, 'down')} 
-              disabled={index === totalLinks - 1}
-              title="Move link down"
-            >
-              ▼
-            </button>
+          {/* Drag Handle */}
+          <div className="drag-handle" {...attributes} {...listeners}>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <circle cx="5" cy="3" r="1.5"/>
+              <circle cx="11" cy="3" r="1.5"/>
+              <circle cx="5" cy="8" r="1.5"/>
+              <circle cx="11" cy="8" r="1.5"/>
+              <circle cx="5" cy="13" r="1.5"/>
+              <circle cx="11" cy="13" r="1.5"/>
+            </svg>
           </div>
 
-          <div className="link-card-icon">{link.icon}</div>
+          <div className="link-card-icon">
+            <SocialIcon url={link.url} size={20} fallbackEmoji={link.icon} />
+          </div>
           <div className="link-card-info">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
               <span className="link-card-title">{link.title}</span>
+              {platformName && (
+                <span className="badge badge-purple" style={{ fontSize: '0.6rem', padding: '0.1rem 0.35rem' }}>
+                  {platformName}
+                </span>
+              )}
               {status && (
                 <span className={`badge ${status.class}`} style={{ fontSize: '0.65rem', padding: '0.15rem 0.4rem' }} title={status.desc}>
                   ⏰ {status.label}
@@ -138,6 +162,11 @@ export default function LinkCard({ link, onUpdate, onDelete, index, totalLinks, 
             {status && <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{status.desc}</span>}
           </div>
           <div className="link-card-actions">
+            {clickCount > 0 && (
+              <span className="click-counter" title={`${clickCount} clicks`}>
+                🔥 {clickCount}
+              </span>
+            )}
             <label className="toggle" title={link.isActive ? 'Disable link' : 'Enable link'}>
               <input type="checkbox" checked={link.isActive} onChange={handleToggle} />
               <span className="toggle-slider" />

@@ -421,3 +421,24 @@ input, textarea {
 @media (max-width: 768px) {
   .container { padding: 0 var(--space-md); }
 }
+
+/* ---- Page Transitions ---- */
+.page-transition {
+  animation: pageFadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+

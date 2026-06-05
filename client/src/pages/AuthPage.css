@@ -1,4 +1,6 @@
-/* AuthPage.css */
+/* ============================================================
+   Auth Pages (Login + Register) Styles
+   ============================================================ */
 
 .auth-page {
   min-height: 100vh;
@@ -8,36 +10,79 @@
   padding: 2rem;
   position: relative;
   overflow: hidden;
-  background-color: var(--color-bg);
 }
 
 .auth-glow {
-  position: fixed;
-  top: 30%;
+  position: absolute;
+  top: -200px;
   left: 50%;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   width: 600px;
-  height: 500px;
-  background: radial-gradient(ellipse, rgba(139, 92, 246, 0.22) 0%, transparent 70%);
+  height: 600px;
+  background: radial-gradient(circle, rgba(212, 249, 62, 0.12) 0%, transparent 70%);
   pointer-events: none;
-  filter: blur(80px);
 }
 
 .auth-card {
   width: 100%;
   max-width: 440px;
-  padding: 3rem 2.5rem;
+  padding: 2.5rem;
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  box-shadow: 
-    0 25px 50px -12px rgba(0, 0, 0, 0.5),
-    0 0 40px rgba(139, 92, 246, 0.1);
+  gap: 1rem;
 }
 
 .auth-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.auth-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: -0.02em;
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.auth-footer {
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.auth-link {
+  color: var(--color-primary);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.auth-link:hover {
+  color: var(--color-primary-light);
+  text-decoration: underline;
+}
+
+/* ---- OTP Step Indicator ---- */
+.otp-steps {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -45,83 +90,109 @@
   margin-bottom: 0.5rem;
 }
 
-.auth-title {
-  font-size: 1.85rem;
-  font-weight: 800;
-  text-align: center;
-  letter-spacing: -0.02em;
-  color: white;
-}
-
-.auth-subtitle {
-  text-align: center;
-  color: var(--text-secondary);
-  font-size: 0.95rem;
-  margin-top: -0.75rem;
-  line-height: 1.5;
-}
-
-.auth-form {
+.otp-step {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  align-items: center;
+  gap: 0.25rem;
+  opacity: 0.4;
+  transition: all 0.3s;
+}
+.otp-step.active {
+  opacity: 1;
+}
+.otp-step span {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+}
+.otp-step.active span {
+  color: var(--color-primary);
 }
 
-.auth-footer {
+.otp-step-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: all 0.3s;
+}
+.otp-step.active .otp-step-num {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background: rgba(212, 249, 62, 0.1);
+}
+
+.otp-step-line {
+  width: 40px;
+  height: 2px;
+  background: var(--color-border);
+  margin-bottom: 1.25rem;
+}
+
+/* ---- OTP Input Group ---- */
+.otp-input-group {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 0.75rem 0 1.25rem;
+}
+
+.otp-input {
+  width: 48px;
+  height: 56px;
   text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  font-family: 'Courier New', monospace;
+  color: var(--color-primary);
+  background: #0f0f13;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  outline: none;
+  transition: all 0.15s;
+  caret-color: var(--color-primary);
+}
+.otp-input:focus {
+  border-color: var(--color-primary);
+  background: #14141a;
+  box-shadow: 0 0 0 3px rgba(212, 249, 62, 0.15);
+}
+
+/* ---- OTP Resend ---- */
+.otp-resend {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
-  font-size: 0.875rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
   margin-top: 0.5rem;
 }
 
-.auth-link {
-  color: var(--color-primary-light);
-  font-weight: 600;
-  transition: color var(--transition-fast) ease;
-  text-decoration: none;
-}
-
-.auth-link:hover {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
-/* Auth Page Field Enhancements */
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.form-label {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.form-input {
-  width: 100%;
-  padding: 0.75rem 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: white;
-  font-family: inherit;
-  font-size: 0.9375rem;
-  transition: all 0.2s ease;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.form-input::placeholder {
+.otp-countdown {
   color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 480px) {
+  .auth-card {
+    padding: 1.5rem;
+  }
+  .otp-input {
+    width: 40px;
+    height: 48px;
+    font-size: 1.25rem;
+  }
+  .otp-step-line {
+    width: 24px;
+  }
 }

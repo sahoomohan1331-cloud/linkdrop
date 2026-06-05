@@ -10,7 +10,16 @@ export default function LoginPage() {
   const [form, setForm] = useState({ email: '', password: '' })
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [showGoogle, setShowGoogle] = useState(false)
+
+  // Forgot password state
+  const [showForgot, setShowForgot] = useState(false)
+  const [forgotEmail, setForgotEmail] = useState('')
+  const [forgotOtp, setForgotOtp] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [forgotStep, setForgotStep] = useState(1) // 1=email, 2=otp+password
+  const [forgotMsg, setForgotMsg] = useState('')
+  const [forgotError, setForgotError] = useState('')
+  const [forgotLoading, setForgotLoading] = useState(false)
 
   const handleChange = (e) => {
     setForm(prev => ({ ...prev, [e.target.name]: e.target.value }))
@@ -32,37 +41,47 @@ export default function LoginPage() {
     }
   }
 
-  const handleGoogleSelect = async (selectedEmail, selectedName) => {
-    setLoading(true)
-    setShowGoogle(false)
-    setError('')
+  // Forgot password: send OTP
+  const handleForgotSend = async (e) => {
+    e.preventDefault()
+    if (!forgotEmail || !forgotEmail.includes('@')) return setForgotError('Enter a valid email.')
+    setForgotLoading(true)
+    setForgotError('')
     try {
-      // Step 1: Try to login with google bypass password
-      try {
-        const { data } = await api.post('/auth/login', {
-          email: selectedEmail,
-          password: 'google_oauth_bypass_token_12345'
-        })
-        login(data.token, data.user)
-        navigate('/dashboard')
-      } catch (loginErr) {
-        // Step 2: If login fails, register them first!
-        if (loginErr.response?.status === 401 || loginErr.response?.status === 404) {
-          const { data } = await api.post('/auth/register', {
-            email: selectedEmail,
-            password: 'google_oauth_bypass_token_12345',
-            displayName: selectedName
-          })
-          login(data.token, data.user)
-          navigate('/dashboard')
-        } else {
-          throw loginErr
-        }
-      }
+      const { data } = await api.post('/auth/forgot-password', { email: forgotEmail })
+      setForgotMsg(data.message)
+      setForgotStep(2)
     } catch (err) {
-      setError('Google Sign-In failed. Please try again.')
+      setForgotError(err.response?.data?.error || 'Failed to send reset email.')
     } finally {
-      setLoading(false)
+      setForgotLoading(false)
+    }
+  }
+
+  // Forgot password: reset
+  const handleForgotReset = async (e) => {
+    e.preventDefault()
+    if (!forgotOtp || !newPassword) return setForgotError('All fields are required.')
+    if (newPassword.length < 6) return setForgotError('Password must be at least 6 characters.')
+    setForgotLoading(true)
+    setForgotError('')
+    try {
+      const { data } = await api.post('/auth/reset-password', {
+        email: forgotEmail,
+        otp: forgotOtp,
+        newPassword
+      })
+      setForgotMsg(data.message)
+      setTimeout(() => {
+        setShowForgot(false)
+        setForgotStep(1)
+        setForgotMsg('')
+        setForm(prev => ({ ...prev, email: forgotEmail }))
+      }, 2000)
+    } catch (err) {
+      setForgotError(err.response?.data?.error || 'Password reset failed.')
+    } finally {
+      setForgotLoading(false)
     }
   }
 
@@ -116,22 +135,13 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div className="divider">or</div>
-
-        <button 
-          type="button" 
-          className="btn btn-secondary btn-lg" 
-          style={{ width: '100%', display: 'flex', gap: '0.75rem', textTransform: 'none' }}
-          onClick={() => setShowGoogle(true)}
-          disabled={loading}
+        <button
+          type="button"
+          className="auth-link"
+          onClick={() => { setShowForgot(true); setForgotEmail(form.email) }}
+          style={{ marginTop: '0.75rem', fontSize: '0.85rem', display: 'block', textAlign: 'center', width: '100%', background: 'none', border: 'none', cursor: 'pointer' }}
         >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
-            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-          </svg>
-          Continue with Google
+          Forgot your password?
         </button>
 
         <div className="auth-footer">
@@ -140,112 +150,76 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Simulated Google Choose Account Modal */}
-      {showGoogle && (
+      {/* Forgot Password Modal */}
+      {showForgot && (
         <div className="modal-overlay" style={{ zIndex: 1100 }}>
-          <div className="modal-box" style={{ maxWidth: 360, background: '#ffffff', color: '#1f1f1f', padding: '2rem 1.5rem', borderRadius: '8px' }}>
-            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
-                <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-              </svg>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 600, marginTop: '0.75rem', color: '#1f1f1f' }}>Choose an account</h2>
-              <p style={{ fontSize: '0.85rem', color: '#5f6368', marginTop: '0.25rem' }}>to continue to LinkDrop</p>
-            </div>
+          <div className="modal-box" style={{ maxWidth: 420 }}>
+            <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.5rem' }}>
+              {forgotStep === 1 ? 'Reset Password' : 'Enter Code & New Password'}
+            </h2>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-              <button 
-                type="button" 
-                onClick={() => handleGoogleSelect('madhusmita@gmail.com', 'Madhusmita Panda')}
-                style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '0.75rem', 
-                  padding: '0.75rem 0.5rem', 
-                  width: '100%', 
-                  textAlign: 'left',
-                  borderRadius: '4px',
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  fontSize: '0.875rem',
-                  color: '#3c4043'
-                }}
-              >
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#a78bfa', color: '#ffffff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>M</div>
-                <div>
-                  <div style={{ fontWeight: 600, color: '#1f1f1f' }}>Madhusmita Panda</div>
-                  <div style={{ fontSize: '0.75rem', color: '#5f6368' }}>madhusmita@gmail.com</div>
+            {forgotMsg && <div className="alert alert-success" style={{ marginBottom: '0.75rem' }}>{forgotMsg}</div>}
+            {forgotError && <div className="alert alert-error" style={{ marginBottom: '0.75rem' }}>{forgotError}</div>}
+
+            {forgotStep === 1 ? (
+              <form onSubmit={handleForgotSend}>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem' }}>
+                  Enter your email address and we'll send you a verification code.
+                </p>
+                <div className="form-group" style={{ marginBottom: '1rem' }}>
+                  <input
+                    className="form-input"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={forgotEmail}
+                    onChange={e => { setForgotEmail(e.target.value); setForgotError('') }}
+                    autoFocus
+                  />
                 </div>
-              </button>
-
-              <button 
-                type="button" 
-                onClick={() => handleGoogleSelect('alex.dev@gmail.com', 'Alex Miller')}
-                style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '0.75rem', 
-                  padding: '0.75rem 0.5rem', 
-                  width: '100%', 
-                  textAlign: 'left',
-                  borderRadius: '4px',
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  fontSize: '0.875rem',
-                  color: '#3c4043'
-                }}
-              >
-                <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#00f0ff', color: '#000000', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>A</div>
-                <div>
-                  <div style={{ fontWeight: 600, color: '#1f1f1f' }}>Alex Miller</div>
-                  <div style={{ fontSize: '0.75rem', color: '#5f6368' }}>alex.dev@gmail.com</div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button type="submit" className="btn btn-primary" disabled={forgotLoading} style={{ flex: 1 }}>
+                    {forgotLoading ? <span className="spinner" /> : 'Send Code'}
+                  </button>
+                  <button type="button" className="btn btn-ghost" onClick={() => { setShowForgot(false); setForgotStep(1); setForgotError(''); setForgotMsg('') }}>
+                    Cancel
+                  </button>
                 </div>
-              </button>
-
-              <button 
-                type="button" 
-                onClick={() => {
-                  const customEmail = prompt('Enter your Gmail address:')
-                  if (customEmail && customEmail.includes('@')) {
-                    const customName = customEmail.split('@')[0].toUpperCase();
-                    handleGoogleSelect(customEmail, customName);
-                  }
-                }}
-                style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '0.75rem', 
-                  padding: '0.75rem 0.5rem', 
-                  width: '100%', 
-                  textAlign: 'left',
-                  borderRadius: '4px',
-                  border: 'none',
-                  background: 'none',
-                  cursor: 'pointer',
-                  fontSize: '0.875rem',
-                  color: '#1a73e8',
-                  fontWeight: 500
-                }}
-              >
-                <div style={{ width: 32, height: 32, borderRadius: '50%', border: '1px solid #dadce0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', color: '#5f6368' }}>＋</div>
-                <div>Use another account</div>
-              </button>
-            </div>
-
-            <div style={{ borderTop: '1px solid #dadce0', marginTop: '1.5rem', paddingTop: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-              <button 
-                type="button" 
-                className="btn btn-secondary btn-sm" 
-                style={{ background: '#f1f3f4', border: 'none', color: '#3c4043', textTransform: 'none', boxShadow: 'none' }}
-                onClick={() => setShowGoogle(false)}
-              >
-                Cancel
-              </button>
-            </div>
+              </form>
+            ) : (
+              <form onSubmit={handleForgotReset}>
+                <div className="form-group" style={{ marginBottom: '0.75rem' }}>
+                  <label className="form-label">Verification Code</label>
+                  <input
+                    className="form-input"
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="6-digit code from email"
+                    value={forgotOtp}
+                    onChange={e => { setForgotOtp(e.target.value); setForgotError('') }}
+                    maxLength={6}
+                    autoFocus
+                  />
+                </div>
+                <div className="form-group" style={{ marginBottom: '1rem' }}>
+                  <label className="form-label">New Password</label>
+                  <input
+                    className="form-input"
+                    type="password"
+                    placeholder="Min. 6 characters"
+                    value={newPassword}
+                    onChange={e => { setNewPassword(e.target.value); setForgotError('') }}
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem' }}>
+                  <button type="submit" className="btn btn-primary" disabled={forgotLoading} style={{ flex: 1 }}>
+                    {forgotLoading ? <span className="spinner" /> : 'Reset Password'}
+                  </button>
+                  <button type="button" className="btn btn-ghost" onClick={() => { setShowForgot(false); setForgotStep(1); setForgotError(''); setForgotMsg('') }}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
