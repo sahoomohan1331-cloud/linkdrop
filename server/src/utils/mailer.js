@@ -5,7 +5,10 @@ const transporter = nodemailer.createTransport({
   auth: {
     user: process.env.SMTP_EMAIL,
     pass: process.env.SMTP_APP_PASSWORD
-  }
+  },
+  connectionTimeout: 6000, // 6 seconds timeout to prevent hanging on Render
+  greetingTimeout: 6000,
+  socketTimeout: 6000
 });
 
 // Verify connection on startup
